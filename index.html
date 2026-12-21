@@ -67,11 +67,13 @@ function ml(i){const [y,m]=S.start.split('-').map(Number);return new Date(y,m-1+
 function curIdx(){const [y,m]=S.start.split('-').map(Number),t=new Date(),d=(t.getFullYear()-y)*12+t.getMonth()-(m-1);return Math.max(0,Math.min(M.length-1,d))}
 const paidN=i=>M.filter(m=>P[pk(i,m.id)]).length;
 
+function boot(){
 if(CFG.apiKey==='PASTE'){app.innerHTML='<div class="card">لسه ماحطيتش إعدادات Firebase جوه index.html. اقرا ملف README.</div>'}
 else{
   const fa=initializeApp(CFG);auth=getAuth(fa);db=getFirestore(fa);
   onAuthStateChanged(auth,u=>{U=u;un.forEach(f=>f());un=[];if(u)sub();render(true)});
   render(true);
+}
 }
 function sub(){
   const e=er=>{UI.msg='مفيش صلاحية أو في مشكلة في الاتصال ('+er.code+'). اتأكد إن إيميلك مضاف في الجمعية.';render(true)};
@@ -148,4 +150,5 @@ app.addEventListener('click',async e=>{
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},700));
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='nm'||e.target.id==='em'))document.querySelector('[data-a="add"]')?.click()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
 </script></body></html>

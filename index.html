@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>إدارة الجمعية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f7a5a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1f2a24;--mut:#6b756f;--pri:#1f7a5a;--pri2:#e3f2ec;--bd:#e4e0d6;--warn:#b4472f;--gold:#c58b1b}
+@media(prefers-color-scheme:dark){:root{--bg:#121815;--card:#1b241f;--tx:#e8eee9;--mut:#9aa7a0;--pri:#4cc79a;--pri2:#1f3a2f;--bd:#2c3a33;--warn:#ef8a72;--gold:#e5b04a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:560px;margin:0 auto;padding:16px}h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);font-size:14px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:19px;color:var(--pri)}.stat span{font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);padding:4px;border-radius:14px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:9px;border-radius:10px;font:inherit;font-weight:600}.tabs button.on{background:var(--pri);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.chip{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:7px 12px;font:inherit;font-size:13px}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}.chip.dn{border-color:var(--gold)}
+.col{display:flex;align-items:center;gap:12px;background:var(--pri2);border-radius:14px;padding:12px;margin-bottom:12px}.av{width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:0 0 auto}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--pri)}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}.row .n{flex:1}.tag{font-size:11px;color:var(--gold);margin-right:6px}.em{display:block;font-size:11px;color:var(--mut)}
+.tg{border:1.5px solid var(--bd);background:none;color:var(--mut);border-radius:20px;padding:5px 14px;font:inherit;font-size:13px;min-width:78px;text-align:center}.tg.on{background:var(--pri);border-color:var(--pri);color:#fff}span.tg{opacity:.8}
+.btn{width:100%;border:0;background:var(--pri);color:#fff;padding:12px;border-radius:12px;font:inherit;font-weight:700;margin-top:8px}.btn.sec{background:var(--pri2);color:var(--pri)}.btn.dng{background:var(--warn)}.btn:disabled{opacity:.45}
+input{width:100%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:10px;font:inherit;margin:4px 0 10px}label{font-size:13px;color:var(--mut)}
+.ic{border:1px solid var(--bd);background:none;color:var(--tx);border-radius:8px;min-width:32px;height:32px;font-size:13px}.msg{background:var(--pri2);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}.msg.er{color:var(--warn)}.empty{text-align:center;color:var(--mut);padding:18px 0}
+</style></head>
+<body><div class="wrap" id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ===== املا الجزء ده من إعدادات Firebase بتاعك =====
+const CFG={apiKey:"AIzaSyBJRb_pLb6H9X2Pf5rocYPtlwxwB9Mb0aw",authDomain:"gam3eya-5b28b.firebaseapp.com",projectId:"gam3eya-5b28b",appId:"1:649598556816:web:4031b9767a831df1edd615"};
+const ADMIN="meromanking@gmail.com"; // إيميل المنظم (انت)
+// ===================================================
+
+const today=new Date().toISOString().slice(0,7);
+let U=null,S={name:'جمعيتنا',amount:1000,cur:'جنيه',start:today},M=[],P={},D={},UI={tab:'months',sel:null,msg:'',reset:false},un=[],pend=false,db,auth;
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('ar-EG'),money=n=>fmt(n)+' '+esc(S.cur);
+const low=s=>String(s||'').trim().toLowerCase();
+const isAdmin=()=>U&&low(U.email)===low(ADMIN);
+const myId=()=>{const m=M.find(m=>low(m.email)===low(U.email));return m&&m.id};
+const pk=(i,id)=>i+'_'+id;
+function ml(i){const [y,m]=S.start.split('-').map(Number);return new Date(y,m-1+i,1).toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}
+function curIdx(){const [y,m]=S.start.split('-').map(Number),t=new Date(),d=(t.getFullYear()-y)*12+t.getMonth()-(m-1);return Math.max(0,Math.min(M.length-1,d))}
+const paidN=i=>M.filter(m=>P[pk(i,m.id)]).length;
+
+if(CFG.apiKey==='PASTE'){app.innerHTML='<div class="card">لسه ماحطيتش إعدادات Firebase جوه index.html. اقرا ملف README.</div>'}
+else{
+  const fa=initializeApp(CFG);auth=getAuth(fa);db=getFirestore(fa);
+  onAuthStateChanged(auth,u=>{U=u;un.forEach(f=>f());un=[];if(u)sub();render(true)});
+  render(true);
+}
+function sub(){
+  const e=er=>{UI.msg='مفيش صلاحية أو في مشكلة في الاتصال ('+er.code+'). اتأكد إن إيميلك مضاف في الجمعية.';render(true)};
+  un=[onSnapshot(doc(db,'settings','main'),s=>{if(s.exists())Object.assign(S,s.data());render()},e),
+  onSnapshot(collection(db,'members'),q=>{M=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.order-b.order);render()},e),
+  onSnapshot(collection(db,'paid'),q=>{P={};q.docs.forEach(d=>P[d.id]=1);render()},e),
+  onSnapshot(collection(db,'done'),q=>{D={};q.docs.forEach(d=>D[d.id]=1);render()},e)];
+}
+function render(force){
+  if(!db&&CFG.apiKey==='PASTE')return;
+  if(!force&&document.activeElement&&document.activeElement.tagName==='INPUT'){pend=true;return}
+  pend=false;
+  if(!U){app.innerHTML=`<h1>إدارة الجمعية</h1><div class="sub">سجّل دخولك بحساب Google عشان تشوف الجمعية.</div>${UI.msg?`<div class="msg er">${esc(UI.msg)}</div>`:''}<button class="btn" data-a="login">الدخول بحساب Google</button>`;return}
+  const n=M.length,ad=isAdmin(),pot=n*S.amount;
+  if(UI.sel===null||UI.sel>=n)UI.sel=n?curIdx():0;
+  if(!ad&&UI.tab!=='months')UI.tab='months';
+  const dn=M.filter((m,i)=>D[i]).length;
+  let h=`<h1>${esc(S.name)}</h1><div class="sub">${esc(U.email)} · <a href="#" data-a="out" style="color:var(--pri)">خروج</a><br>${n?`${fmt(n)} أعضاء · القسط ${money(S.amount)}`:(ad?'ابدأ بإضافة الأعضاء':'الجمعية لسه متجهزتش')}</div>`;
+  if(UI.msg)h+=`<div class="msg er">${esc(UI.msg)}</div>`;
+  if(!ad&&n&&!myId())h+='<div class="msg er">إيميلك مش مضاف في الجمعية. كلم المنظم عشان يضيفه، وتقدر تتابع بس.</div>';
+  if(n)h+=`<div class="stats"><div class="stat"><b>${money(pot)}</b><span>قبض الشهر الواحد</span></div><div class="stat"><b>${fmt(dn)} / ${fmt(n)}</b><span>أشهر اتسلمت</span></div></div>`;
+  if(ad)h+=`<div class="tabs">${[['months','الشهور'],['members','الأعضاء'],['settings','الإعدادات']].map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}">${l}</button>`).join('')}</div>`;
+  const keep={};if(!force)app.querySelectorAll('input').forEach(x=>{if(x.id)keep[x.id]=x.value});
+  app.innerHTML=h+(UI.tab==='months'?months(n,pot,ad):UI.tab==='members'?membersTab(n):settings());
+  for(const id in keep){const el=$(id);if(el)el.value=keep[id]}
+}
+function months(n,pot,ad){
+  if(!n)return'<div class="card empty">مفيش أعضاء لسه.</div>';
+  const i=UI.sel,c=M[i],pc=paidN(i),full=pc===n,dn=!!D[i],me=myId();
+  let h=`<div class="chips">${M.map((m,k)=>`<button class="chip ${k===i?'on':''} ${D[k]?'dn':''}" data-a="sel" data-v="${k}">${D[k]?'✓ ':''}${ml(k)}</button>`).join('')}</div>`;
+  h+=`<div class="card"><div class="col"><div class="av">${esc((c.name||'؟').trim()[0])}</div><div><div style="font-size:12px;color:var(--mut)">القابض في ${ml(i)}</div><b style="font-size:18px">${esc(c.name)}</b><div style="color:var(--pri);font-weight:700">${money(pot)}</div></div></div>`;
+  h+=`<div style="display:flex;justify-content:space-between;font-size:13px"><span>المدفوع: ${fmt(pc)} من ${fmt(n)}</span><span>${money(pc*S.amount)}</span></div><div class="bar"><i style="width:${pc/n*100}%"></i></div>`;
+  h+=M.map(m=>{const p=!!P[pk(i,m.id)],t=p?'✓ دفع':'لسه',can=ad||m.id===me;return`<div class="row"><span class="n">${esc(m.name)}${m.id===c.id?'<span class="tag">القابض</span>':''}</span>${can?`<button class="tg ${p?'on':''}" data-a="pay" data-v="${m.id}">${t}</button>`:`<span class="tg ${p?'on':''}">${t}</span>`}</div>`}).join('');
+  if(ad){h+=`<button class="btn ${dn?'sec':''}" data-a="done" ${(!full&&!dn)?'disabled':''}>${dn?'اتسلم ✓ (اضغط للتراجع)':'تم تسليم القبض لـ '+esc(c.name)}</button>`;if(!full)h+='<button class="btn sec" data-a="payall">تسجيل دفع الكل</button>'}
+  else if(dn)h+='<div class="sub" style="text-align:center;margin-top:10px">✓ القبض اتسلم</div>';
+  return h+'</div>';
+}
+function membersTab(n){
+  let h=`<div class="card"><label>اسم العضو</label><input id="nm" maxlength="30"><label>إيميل Google بتاعه</label><input id="em" type="email" inputmode="email" dir="ltr"><button class="btn" data-a="add">إضافة</button></div><div class="card">`;
+  h+=n?M.map((m,k)=>`<div class="row"><span class="n">${fmt(k+1)}. ${esc(m.name)}<span class="tag">${ml(k)}</span><span class="em" dir="ltr" style="text-align:right">${esc(m.email||'بدون إيميل')}</span></span><button class="ic" data-a="mail" data-v="${m.id}">✉</button><button class="ic" data-a="up" data-v="${k}">↑</button><button class="ic" data-a="dn" data-v="${k}">↓</button><button class="ic" data-a="del" data-v="${m.id}">✕</button></div>`).join(''):'<div class="empty">لسه مفيش أعضاء</div>';
+  h+='</div>';if(n>1)h+='<button class="btn sec" data-a="shuffle">ترتيب عشوائي (قرعة) 🎲</button>';
+  return h+'<div class="sub" style="margin-top:10px">الترتيب هو ترتيب القبض. تغيير الترتيب أو حذف عضو بيمسح سجل الدفع والتسليم. الإيميل لازم يكون نفس إيميل Google اللي العضو هيدخل بيه.</div>';
+}
+const settings=()=>`<div class="card"><label>اسم الجمعية</label><input id="s_name" value="${esc(S.name)}"><label>قيمة القسط الشهري</label><input id="s_amt" type="number" inputmode="numeric" min="1" value="${S.amount}"><label>العملة</label><input id="s_cur" value="${esc(S.cur)}"><label>شهر البداية</label><input id="s_start" type="month" value="${S.start}"><button class="btn" data-a="saveS">حفظ</button></div><div class="card"><button class="btn dng" data-a="reset">${UI.reset?'اضغط تاني للتأكيد: مسح كل البيانات':'مسح كل البيانات'}</button></div>`;
+
+const wipe=b=>{Object.keys(P).forEach(k=>b.delete(doc(db,'paid',k)));Object.keys(D).forEach(k=>b.delete(doc(db,'done',k)))};
+const reorder=async list=>{const b=writeBatch(db);list.forEach((m,k)=>b.update(doc(db,'members',m.id),{order:k}));wipe(b);await b.commit()};
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();
+  const a=b.dataset.a,v=b.dataset.v,i=UI.sel;UI.msg='';if(a!=='reset')UI.reset=false;
+  try{
+    if(a==='login')await signInWithPopup(auth,new GoogleAuthProvider());
+    else if(a==='out')await signOut(auth);
+    else if(a==='tab')UI.tab=v;
+    else if(a==='sel')UI.sel=+v;
+    else if(a==='pay'){const k=pk(i,v);P[k]?await deleteDoc(doc(db,'paid',k)):await setDoc(doc(db,'paid',k),{mid:v,month:i,paid:true})}
+    else if(a==='payall'){const bt=writeBatch(db);M.filter(m=>!P[pk(i,m.id)]).forEach(m=>bt.set(doc(db,'paid',pk(i,m.id)),{mid:m.id,month:i,paid:true}));await bt.commit()}
+    else if(a==='done')D[i]?await deleteDoc(doc(db,'done',String(i))):await setDoc(doc(db,'done',String(i)),{v:1});
+    else if(a==='add'){const name=$('nm').value.trim(),em=low($('em').value);if(!name)return;const id='m'+Date.now().toString(36);$('nm').value='';$('em').value='';const bt=writeBatch(db);bt.set(doc(db,'members',id),{name,email:em,order:M.length});if(em)bt.set(doc(db,'allowed',em),{v:1});await bt.commit()}
+    else if(a==='mail'){const m=M.find(x=>x.id===v),em=prompt('إيميل Google بتاع '+m.name,m.email||'');if(em!==null){const bt=writeBatch(db),ne=low(em);bt.set(doc(db,'members',v),{email:ne},{merge:true});if(m.email&&low(m.email)!==ne)bt.delete(doc(db,'allowed',low(m.email)));if(ne)bt.set(doc(db,'allowed',ne),{v:1});await bt.commit()}}
+    else if(a==='del'){const m=M.find(x=>x.id===v);if(!confirm('حذف '+m.name+'؟ هيتمسح سجل الدفع والتسليم.'))return;const rest=M.filter(x=>x.id!==v);const bt=writeBatch(db);bt.delete(doc(db,'members',v));if(m.email)bt.delete(doc(db,'allowed',low(m.email)));rest.forEach((x,k)=>bt.update(doc(db,'members',x.id),{order:k}));wipe(bt);await bt.commit();UI.sel=null}
+    else if(a==='up'||a==='dn'){const k=+v,j=a==='up'?k-1:k+1;if(j<0||j>=M.length)return;const l=[...M];[l[k],l[j]]=[l[j],l[k]];await reorder(l)}
+    else if(a==='shuffle'){const l=[...M];for(let k=l.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[l[k],l[j]]=[l[j],l[k]]}await reorder(l)}
+    else if(a==='saveS'){await setDoc(doc(db,'settings','main'),{name:$('s_name').value.trim()||'جمعيتنا',amount:Math.max(1,+$('s_amt').value||1),cur:$('s_cur').value.trim()||'جنيه',start:$('s_start').value||today});UI.tab='months'}
+    else if(a==='reset'){if(!UI.reset)UI.reset=true;else{UI.reset=false;const bt=writeBatch(db);M.forEach(m=>{bt.delete(doc(db,'members',m.id));if(m.email)bt.delete(doc(db,'allowed',low(m.email)))});wipe(bt);bt.delete(doc(db,'settings','main'));await bt.commit();S={name:'جمعيتنا',amount:1000,cur:'جنيه',start:today};UI.sel=null;UI.tab='members'}}
+  }catch(err){UI.msg='ماتحفظش: '+(err.code||err.message)}
+  render(true);
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},700));
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='nm'||e.target.id==='em'))document.querySelector('[data-a="add"]')?.click()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

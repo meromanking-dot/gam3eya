@@ -111,9 +111,9 @@ function months(n,pot,ad){
   let h=`<div class="chips">${M.map((m,k)=>`<button class="chip ${k===i?'on':''} ${D[k]?'dn':''}" data-a="sel" data-v="${k}">${D[k]?'✓ ':''}${ml(k)}</button>`).join('')}</div>`;
   h+=`<div class="col"><div class="av lg">${ini(c)}</div><div class="ci"><small>القابض في ${ml(i)}</small><b>${esc(c.name)}</b></div><div class="amt">${money(pot)}</div></div>`;
   h+=`<div class="card"><div class="prow"><span>تم دفع ${fmt(pc)} من ${fmt(n)}</span><b>${money(pc*S.amount)}</b></div><div class="bar"><i style="width:${pc/n*100}%"></i></div>`;
-  h+=M.map(m=>{const p=!!P[pk(i,m.id)],t=p?'✓ دفع':'لسه',can=ad||m.id===me;return`<div class="row"><span class="av">${ini(m)}</span><span class="n">${esc(m.name)}${m.id===c.id?'<span class="tag">القابض</span>':''}</span>${can?`<button class="tg ${p?'on':''}" data-a="pay" data-v="${m.id}">${t}</button>`:`<span class="tg ${p?'on':''}">${t}</span>`}</div>`}).join('');
+  h+=M.map(m=>{const p=!!P[pk(i,m.id)],t=p?'✓ سدد':'لسه',can=ad;return`<div class="row"><span class="av">${ini(m)}</span><span class="n">${esc(m.name)}${m.id===c.id?'<span class="tag">القابض</span>':''}${m.id===me?'<span class="tag" style="color:var(--pri)">أنت</span>':''}</span>${can?`<button class="tg ${p?'on':''}" data-a="pay" data-v="${m.id}">${t}</button>`:`<span class="tg ${p?'on':''}">${t}</span>`}</div>`}).join('');
   if(ad){h+=`<button class="btn ${dn?'sec':''}" data-a="done" ${(!full&&!dn)?'disabled':''}>${dn?'اتسلم ✓ (اضغط للتراجع)':'تم تسليم القبض لـ '+esc(c.name)}</button>`;if(!full)h+='<button class="btn sec" data-a="payall">تسجيل دفع الكل</button>'}
-  else if(dn)h+='<div class="hint" style="text-align:center">✓ القبض اتسلم</div>';
+  else h+=(dn?'<div class="hint" style="text-align:center">✓ القبض اتسلم</div>':'')+'<div class="hint" style="text-align:center">التسديد بيسجله المنظم بعد ما يستلم منك</div>';
   return h+'</div>';
 }
 function membersTab(n){

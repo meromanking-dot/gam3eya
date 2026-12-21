@@ -42,6 +42,15 @@ input{width:100%;border:1.5px solid var(--bd);background:var(--bg);color:var(--t
 .hint{color:var(--mut);font-size:12px;margin:8px 4px}
 .bn{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:560px;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(0,0,0,.06);z-index:5}
 .bn button{flex:1;border:0;background:none;color:var(--mut);padding:6px;border-radius:14px;font-size:12px;font-weight:700}.bn i{display:block;font-style:normal;font-size:20px}.bn button.on{color:var(--pri);background:var(--pri2)}
+.coinw{perspective:800px;margin:0 auto}.coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 6s linear infinite}
+.cf,.cb{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:5px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.28);display:grid;place-items:center}
+.cb{transform:rotateY(180deg)}.cf img,.cb img{width:100%;height:100%;object-fit:cover}
+.gold{background:radial-gradient(circle at 35% 30%,#ffe29a,#d9961a 70%);color:#7a4b00;font-weight:800}
+.grn{background:var(--g)}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.abt{text-align:right;width:100%;margin-bottom:14px}.abt p{margin:0 0 8px;color:var(--mut);font-size:14px}.abt h3{margin:0 0 6px;font-size:17px}
+.dev{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:12px 14px;box-shadow:var(--sh);width:100%;margin-bottom:22px;text-align:right}.dev small{color:var(--mut);display:block;font-size:12px}.dev b{font-size:17px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.coin{animation:none}}
 </style></head>
 <body><div id="app"></div>
 <script type="module">
@@ -84,7 +93,13 @@ function sub(){
 }
 const G='<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 6.8-9.9 6.8-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.2-8.6 2.2-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 const LOGO='<svg viewBox="0 0 64 64" width="84" height="84"><rect width="64" height="64" rx="18" fill="#12805c"/><g fill="#f6f4ef" stroke="#12805c" stroke-width="2"><ellipse cx="32" cy="41" rx="17" ry="9"/><ellipse cx="32" cy="33" rx="17" ry="9"/></g><ellipse cx="32" cy="25" rx="17" ry="9" fill="#e8b04a" stroke="#12805c" stroke-width="2"/></svg>';
-const landing=()=>`<div class="land"><div class="logo">${LOGO}</div><h1>إدارة الجمعية</h1><p class="tl">نظّم جمعيتك الشهرية بسهولة وشفافية. كل عضو يتابع دوره ويسجّل دفعه من موبايله.</p><div class="feats"><div><i>🔒</i>خاصة بالمدعوين بس</div><div><i>✅</i>كل عضو يسجّل دفعه بنفسه</div><div><i>📱</i>تثبّتها كتطبيق على موبايلك</div></div>${UI.msg?`<div class="msg er">${esc(UI.msg)}</div>`:''}<button class="gbtn" data-a="login">${G}<span>الدخول بحساب Google</span></button><small class="fine">الدخول للمدعوين من المنظم فقط</small></div>`;
+const coin=(f,k,sz,dl)=>`<div class="coinw" style="width:${sz}px;height:${sz}px"><div class="coin" style="animation-delay:${dl||0}s">${f}${k}</div></div>`;
+const logoCoin=()=>coin('<div class="cf gold" style="font-size:64px">ج</div>','<div class="cb grn">'+LOGO.replace('width="84" height="84"','width="70%" height="70%"')+'</div>',130);
+const devCoin=()=>coin('<div class="cf"><img src="developer.jpg" alt="محمد أحمد هاشم"></div>','<div class="cb gold" style="font-size:34px">ج</div>',92,1.5);
+const devCard=()=>`<div class="dev">${devCoin()}<div><small>تطوير وتصميم</small><b>محمد أحمد هاشم</b></div></div>`;
+const aboutTxt=()=>`<div class="abt"><h3>عن التطبيق</h3><p>«إدارة الجمعية» تطبيق بسيط لتنظيم الجمعيات الشهرية بين الأهل والأصحاب: كل شهر بيقبض فرد، والكل بيسدّد قسطه.</p><p>المنظم بيضيف الأعضاء ويحدد دور القبض، ويسجّل التسديد بعد ما يستلم الفلوس. وكل عضو بيتابع من موبايله مين سدّد ومين قبض.</p><p>البيانات خاصة، ومفتوحة للمدعوين من المنظم بس.</p></div>`;
+const aboutCard=()=>`<div class="card" style="text-align:center">${devCard()}${aboutTxt()}<button class="btn sec" data-a="about">إغلاق</button></div>`;
+const landing=()=>`<div class="land">${logoCoin()}<h1 style="margin-top:18px">إدارة الجمعية</h1><p class="tl">نظّم جمعيتك الشهرية بسهولة وشفافية. كل عضو يتابع دوره ومين سدّد من موبايله.</p>${aboutTxt()}<div class="feats"><div><i>🔒</i>خاصة بالمدعوين بس</div><div><i>✅</i>المنظم بيسجّل التسديد بعد الاستلام</div><div><i>📱</i>تثبّتها كتطبيق على موبايلك</div></div>${devCard()}${UI.msg?`<div class="msg er">${esc(UI.msg)}</div>`:''}<button class="gbtn" data-a="login">${G}<span>الدخول بحساب Google</span></button><small class="fine">الدخول للمدعوين من المنظم فقط</small></div>`;
 function render(force){
   if(!db&&CFG.apiKey==='PASTE')return;
   if(!force&&document.activeElement&&document.activeElement.tagName==='INPUT'){pend=true;return}
@@ -94,9 +109,10 @@ function render(force){
   if(UI.sel===null||UI.sel>=n)UI.sel=n?curIdx():0;
   if(!ad&&UI.tab!=='months')UI.tab='months';
   const dn=M.filter((m,i)=>D[i]).length;
-  let h=`<div class="hd"><div class="hdt"><div><small>${esc(U.email)}</small><h1>${esc(S.name)}</h1></div><button class="out" data-a="out">خروج</button></div>`;
+  let h=`<div class="hd"><div class="hdt"><div><small>${esc(U.email)}</small><h1>${esc(S.name)}</h1></div><span><button class="out" data-a="about">ℹ</button> <button class="out" data-a="out">خروج</button></span></div>`;
   h+=n?`<div class="hds"><div><b>${money(pot)}</b><span>قبض الشهر</span></div><div><b>${fmt(dn)} / ${fmt(n)}</b><span>أشهر اتسلمت</span></div><div><b>${money(S.amount)}</b><span>القسط</span></div></div>`:`<div class="hde">${ad?'ابدأ بإضافة الأعضاء من تبويب «الأعضاء»':'الجمعية لسه متجهزتش'}</div>`;
   h+='</div>';
+  h+=UI.about?aboutCard():'';
   if(UI.msg)h+=`<div class="msg er">${esc(UI.msg)}</div>`;
   if(!ad&&n&&!myId())h+='<div class="msg er">إيميلك مش مضاف في الجمعية. كلم المنظم عشان يضيفه، وتقدر تتابع بس.</div>';
   const keep={};if(!force)app.querySelectorAll('input').forEach(x=>{if(x.id)keep[x.id]=x.value});
@@ -132,6 +148,7 @@ app.addEventListener('click',async e=>{
   try{
     if(a==='login')await signInWithPopup(auth,new GoogleAuthProvider());
     else if(a==='out')await signOut(auth);
+    else if(a==='about')UI.about=!UI.about;
     else if(a==='tab')UI.tab=v;
     else if(a==='sel')UI.sel=+v;
     else if(a==='pay'){const k=pk(i,v);P[k]?await deleteDoc(doc(db,'paid',k)):await setDoc(doc(db,'paid',k),{mid:v,month:i,paid:true})}

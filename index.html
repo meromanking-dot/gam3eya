@@ -54,6 +54,7 @@ input{width:100%;border:1.5px solid var(--bd);background:var(--bg);color:var(--t
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}.ovc{background:var(--card);border-radius:22px;padding:14px;max-width:420px;width:100%;max-height:94vh;overflow:auto;text-align:center}.ovc img{width:100%;border-radius:14px;border:1px solid var(--bd);display:block}
 .gcard{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--sh);color:var(--tx);cursor:pointer}.gcard .n{flex:1}.gcard b{display:block;font-size:17px;font-weight:800}.gcard small{color:var(--mut)}.gcard i{font-style:normal;font-size:24px;color:var(--mut)}.gcard:active{transform:scale(.985)}
 .lk{margin-top:18px;background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;padding:8px}
+textarea{width:100%;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px;font-family:inherit;font-size:15px;margin:4px 0 10px;min-height:84px;resize:vertical}textarea:focus{outline:0;border-color:var(--pri)}
 </style></head>
 <body><div id="app"></div>
 <script type="module">
@@ -88,13 +89,15 @@ else{
   render(true);
 }
 }
-const DEF={maint:'الصفحة متوقفة مؤقتًا للصيانة. نعتذر عن الإزعاج، وهنرجع قريب بإذن الله.',upd:'بنحدّث التطبيق بميزات جديدة. ارجع بعد شوية وهتلاقيه أحلى.'};
+const DEV_KEY='dev-gam3eya-7k3q'; // رابط دخول المطور: ضيف #dev-gam3eya-7k3q في آخر رابط الموقع
+const DEF={tmaint:'الصفحة متوقفة للصيانة',tupd:'جاري تحديث التطبيق',maint:'الصفحة متوقفة مؤقتًا للصيانة. نعتذر عن الإزعاج، وهنرجع قريب بإذن الله.',upd:'بنحدّث التطبيق بميزات جديدة. ارجع بعد شوية وهتلاقيه أحلى.'};
 let SITE=Object.assign({mode:'off'},DEF);
 let GL=[],GM={},gl={},ug=[],CO=[],isColl=false;
-function lockView(){const u=SITE.mode==='update';return`<div class="land"><div class="logo" style="font-size:76px;line-height:1">${u?'🚀':'🛠️'}</div><h1>${u?'جاري تحديث التطبيق':'الصفحة متوقفة للصيانة'}</h1><div class="card" style="width:100%;margin-top:8px"><p style="margin:0;font-size:16px">${esc(u?SITE.upd:SITE.maint)}</p></div>${U?'<button class="btn sec" data-a="out">خروج</button>':'<button class="lk" data-a="login">دخول المنظم</button>'}</div>`}
+function lockView(){const u=SITE.mode==='update',t=(u?SITE.tupd:SITE.tmaint)||(u?DEF.tupd:DEF.tmaint),m=(u?SITE.upd:SITE.maint)||(u?DEF.upd:DEF.maint);
+  return`<div class="land">${devCoin(150)}<h1 style="margin-top:20px">${esc(t)}</h1><div class="card" style="width:100%;margin-top:8px"><p style="margin:0;font-size:16px;white-space:pre-wrap">${esc(m)}</p></div>${U?'<button class="btn sec" data-a="out">خروج</button>':(location.hash==='#'+DEV_KEY?'<button class="lk" data-a="login">دخول المطور</button>':'')}</div>`}
 const lockBanner=()=>SITE.mode==='off'?'':`<div class="msg">🔒 الصفحة مقفولة دلوقتي على المستخدمين (${SITE.mode==='update'?'تحديثات':'صيانة'}). انت بس اللي شايفها.</div>`;
 function siteCard(){const sel=UI.sm||SITE.mode,chip=(k,l)=>`<button class="chip ${sel===k?'on':''}" data-a="mode" data-v="${k}">${l}</button>`;
-  return`<div class="card" style="margin-top:12px"><label>التحكم في الصفحة</label><div class="chips" style="padding-bottom:6px">${chip('off','✅ مفتوحة')}${chip('maintenance','🛠️ صيانة')}${chip('update','🚀 تحديثات')}</div><label>رسالة الصيانة</label><input id="m_maint" value="${esc(SITE.maint)}"><label>رسالة التحديثات</label><input id="m_upd" value="${esc(SITE.upd)}"><button class="btn" data-a="savesite">حفظ وتطبيق</button><div class="hint">لما تقفل الصفحة، المستخدمين بيشوفوا الرسالة بس، وانت بتفضل تشتغل عادي.</div></div>`}
+  return`<div class="card" style="margin-top:12px"><label>التحكم في الصفحة</label><div class="chips" style="padding-bottom:6px">${chip('off','✅ مفتوحة')}${chip('maintenance','🛠️ صيانة')}${chip('update','🚀 تحديثات')}</div><label>عنوان شاشة الصيانة</label><input id="t_maint" value="${esc(SITE.tmaint)}"><label>رسالة الصيانة</label><textarea id="m_maint">${esc(SITE.maint)}</textarea><label>عنوان شاشة التحديثات</label><input id="t_upd" value="${esc(SITE.tupd)}"><label>رسالة التحديثات</label><textarea id="m_upd">${esc(SITE.upd)}</textarea><button class="btn" data-a="savesite">حفظ وتطبيق</button><div class="hint">اكتب العنوان والرسالة بالنص اللي تحبه. لما تقفل الصفحة المستخدمين بيشوفوها بس، وانت بتفضل تشتغل عادي. رابط دخولك وقت القفل: الرابط العادي + <span dir="ltr">#${DEV_KEY}</span></div></div>`}
 function rmG(bt,em,fromCO){const e=low(em);if(!e)return;const stay=fromCO?M.some(m=>low(m.email)===e):CO.includes(e);if(!stay)bt.set(fdoc(db,'myGroups',e),{gids:arrayRemove(UI.gid)},{merge:true})}
 const GCOL=new Set(['members','paid','done','phones','allowed','collectors']);
 const doc=(d,c,...r)=>c==='settings'?fdoc(d,'groups',UI.gid):GCOL.has(c)?fdoc(d,'groups',UI.gid,c,...r):fdoc(d,c,...r);
@@ -139,14 +142,14 @@ const G='<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#EA4335" d=
 const LOGO='<svg viewBox="0 0 64 64" width="84" height="84"><rect width="64" height="64" rx="18" fill="#12805c"/><g fill="#f6f4ef" stroke="#12805c" stroke-width="2"><ellipse cx="32" cy="41" rx="17" ry="9"/><ellipse cx="32" cy="33" rx="17" ry="9"/></g><ellipse cx="32" cy="25" rx="17" ry="9" fill="#e8b04a" stroke="#12805c" stroke-width="2"/></svg>';
 const coin=(f,k,sz,dl)=>`<div class="coinw" style="width:${sz}px;height:${sz}px"><div class="coin" style="animation-delay:${dl||0}s">${f}${k}</div></div>`;
 const logoCoin=()=>coin('<div class="cf gold" style="font-size:64px">ج</div>','<div class="cb grn">'+LOGO.replace('width="84" height="84"','width="70%" height="70%"')+'</div>',130);
-const devCoin=()=>coin('<div class="cf"><img src="developer.jpg" alt="محمد أحمد هاشم"></div>','<div class="cb gold" style="font-size:27px">أمانة</div>',92,1.5);
+const devCoin=(sz=92)=>coin('<div class="cf"><img src="developer.jpg" alt="محمد أحمد هاشم"></div>','<div class="cb gold" style="font-size:'+Math.round(sz*.25)+'px">جمعيتي</div>',sz,sz>100?0:1.5);
 const devCard=()=>`<div class="dev">${devCoin()}<div><small>تطوير وتصميم</small><b>محمد أحمد هاشم</b></div></div>`;
 const aboutTxt=()=>`<div class="abt"><h3>عن التطبيق</h3><p>«إدارة الجمعية» تطبيق بسيط لتنظيم الجمعيات الشهرية بين الأهل والأصحاب: كل شهر بيقبض فرد، والكل بيسدّد قسطه.</p><p>المنظم بيضيف الأعضاء ويحدد دور القبض، ويسجّل التسديد بعد ما يستلم الفلوس. وكل عضو بيتابع من موبايله مين سدّد ومين قبض.</p><p>البيانات خاصة، ومفتوحة للمدعوين من المنظم بس.</p></div>`;
 const aboutCard=()=>`<div class="card" style="text-align:center">${devCard()}${aboutTxt()}<button class="btn sec" data-a="about">إغلاق</button></div>`;
 const landing=()=>`<div class="land">${logoCoin()}<h1 style="margin-top:18px">إدارة الجمعية</h1><p class="tl">نظّم جمعيتك الشهرية بسهولة وشفافية. كل عضو يتابع دوره ومين سدّد من موبايله.</p>${aboutTxt()}<div class="feats"><div><i>🔒</i>خاصة بالمدعوين بس</div><div><i>✅</i>المنظم بيسجّل التسديد بعد الاستلام</div><div><i>📱</i>تثبّتها كتطبيق على موبايلك</div></div>${devCard()}${UI.msg?`<div class="msg er">${esc(UI.msg)}</div>`:''}<button class="gbtn" data-a="login">${G}<span>الدخول بحساب Google</span></button><small class="fine">الدخول للمدعوين من المنظم فقط</small></div>`;
 function render(force){
   if(!db&&CFG.apiKey==='PASTE')return;
-  if(!force&&document.activeElement&&document.activeElement.tagName==='INPUT'){pend=true;return}
+  if(!force&&document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){pend=true;return}
   pend=false;
   if(SITE.mode!=='off'&&!(U&&isAdmin())){app.innerHTML=lockView();return}
   if(!U){app.innerHTML=landing();return}
@@ -162,7 +165,7 @@ function render(force){
   if(isColl&&!ad)h+='<div class="msg">🔑 أنت مدير السداد في الجمعية دي: تسجّل السداد وتأكد القبض بس.</div>';
   if(UI.msg)h+=`<div class="msg er">${esc(UI.msg)}</div>`;
   if(!ad&&!isColl&&n&&!myId())h+='<div class="msg er">إيميلك مش مضاف في الجمعية. كلم المنظم عشان يضيفه، وتقدر تتابع بس.</div>';
-  const keep={};if(!force)app.querySelectorAll('input').forEach(x=>{if(x.id)keep[x.id]=x.value});
+  const keep={};if(!force)app.querySelectorAll('input,textarea').forEach(x=>{if(x.id)keep[x.id]=x.value});
   const nav=ad?`<nav class="bn">${[['months','📅','الشهور'],['members','👥','الأعضاء'],['settings','⚙️','الإعدادات']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}"><i>${i}</i>${l}</button>`).join('')}</nav>`:'';
   app.innerHTML='<div class="wrap">'+h+(UI.tab==='months'?months(n,pot,ad,ad||isColl):UI.tab==='members'?membersTab(n):settings())+'</div>'+nav+(UI.rc?rcModal():'');
   for(const id in keep){const el=$(id);if(el)el.value=keep[id]}
@@ -254,8 +257,8 @@ app.addEventListener('click',async e=>{
     else if(a==='about')UI.about=!UI.about;
     else if(a==='addco'){const e=low($('co').value);if(!e||!e.includes('@'))return;const bt=writeBatch(db);bt.set(doc(db,'collectors',e),{v:1});bt.set(fdoc(db,'myGroups',e),{gids:arrayUnion(UI.gid)},{merge:true});await bt.commit();$('co').value=''}
     else if(a==='delco'){const bt=writeBatch(db);bt.delete(doc(db,'collectors',v));rmG(bt,v,true);await bt.commit()}
-    else if(a==='mode'){SITE.maint=$('m_maint').value;SITE.upd=$('m_upd').value;UI.sm=v}
-    else if(a==='savesite'){const md=UI.sm||SITE.mode;await setDoc(fdoc(db,'config','site'),{mode:md,maint:$('m_maint').value.trim()||DEF.maint,upd:$('m_upd').value.trim()||DEF.upd});UI.sm=null;UI.ok=md==='off'?'✓ الصفحة مفتوحة للجميع.':'✓ الصفحة اتقفلت للمستخدمين.'}
+    else if(a==='mode'){SITE.tmaint=$('t_maint').value;SITE.tupd=$('t_upd').value;SITE.maint=$('m_maint').value;SITE.upd=$('m_upd').value;UI.sm=v}
+    else if(a==='savesite'){const md=UI.sm||SITE.mode;await setDoc(fdoc(db,'config','site'),{mode:md,tmaint:$('t_maint').value.trim()||DEF.tmaint,tupd:$('t_upd').value.trim()||DEF.tupd,maint:$('m_maint').value.trim()||DEF.maint,upd:$('m_upd').value.trim()||DEF.upd});UI.sm=null;UI.ok=md==='off'?'✓ الصفحة مفتوحة للجميع.':'✓ الصفحة اتقفلت للمستخدمين.'}
     else if(a==='open')openGroup(v);
     else if(a==='back')closeGroup();
     else if(a==='newg'){const nm=prompt('اسم الجمعية الجديدة');if(nm&&nm.trim()){const gid='g'+Date.now().toString(36);await setDoc(fdoc(db,'groups',gid),{name:nm.trim(),amount:1000,cur:'جنيه',start:today,cc:'20'});openGroup(gid);UI.tab='settings'}}
@@ -278,5 +281,6 @@ app.addEventListener('click',async e=>{
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},700));
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='nm'||e.target.id==='em'))document.querySelector('[data-a="add"]')?.click()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('hashchange',()=>render(true));
 boot();
 </script></body></html>
